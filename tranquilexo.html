@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tranquilexo</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:wght@400;700&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0d0f14;
+      color: #e8e6f0;
+      font-family: 'Space Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      gap: 28px;
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.4rem, 9vw, 3.8rem);
+      font-weight: 800;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, #a855f7, #7c3aed, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-align: center;
+      line-height: 1;
+    }
+
+    .tagline {
+      font-size: 0.65rem;
+      color: #6b7280;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    /* ── Orb ── */
+    .orb-wrapper {
+      position: relative;
+      width: 180px;
+      height: 180px;
+    }
+
+    .orb-ring {
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      border: 2px solid rgba(168, 85, 247, 0.25);
+      animation: spin-slow 8s linear infinite;
+    }
+
+    .orb-ring::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #a855f7;
+      box-shadow: 0 0 12px #a855f7;
+    }
+
+    @keyframes spin-slow { to { transform: rotate(360deg); } }
+
+    .orb {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 36%, #a855f7, #5b21b6 58%, #1e0a3c);
+      box-shadow: 0 0 40px rgba(124,58,237,0.4), 0 0 80px rgba(124,58,237,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.4rem;
+      position: relative;
+      z-index: 2;
+      animation: orb-pulse 2.4s ease-in-out infinite;
+      cursor: pointer;
+      transition: box-shadow 0.3s;
+    }
+
+    .orb.responding {
+      animation: orb-pulse-fast 0.8s ease-in-out infinite;
+      box-shadow: 0 0 60px rgba(124,58,237,0.7), 0 0 120px rgba(124,58,237,0.3);
+    }
+
+    @keyframes orb-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    @keyframes orb-pulse-fast {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    /* ── Status ── */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #141720;
+      border: 1px solid #1e2330;
+      border-radius: 100px;
+      padding: 7px 18px;
+      font-size: 0.68rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #6b7280;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      animation: dot-blink 1.4s ease-in-out infinite;
+    }
+
+    @keyframes dot-blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    /* ── Transcrição ao vivo ── */
+    .transcript-area {
+      width: 100%;
+      max-width: 480px;
+      background: #141720;
+      border: 1px solid #1e2330;
+      border-radius: 16px;
+      padding: 14px 20px;
+      min-height: 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .transcript-label {
+      font-size: 0.58rem;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: #a855f7;
+      opacity: 0.7;
+    }
+
+    .transcript-text {
+      font-size: 0.8rem;
+      color: #6b7280;
+      font-style: italic;
+      line-height: 1.5;
+      transition: color 0.2s;
+    }
+
+    .transcript-text.active {
+      color: #e8e6f0;
+    }
+
+    /* ── Resposta ── */
+    .response-area {
+      width: 100%;
+      max-width: 480px;
+      background: #141720;
+      border: 1px solid #1e2330;
+      border-radius: 20px;
+      padding: 28px 24px;
+      min-height: 110px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      transition: border-color 0.3s;
+    }
+
+    .response-area.lit {
+      border-color: rgba(168, 85, 247, 0.55);
+      background: linear-gradient(135deg, rgba(124,58,237,0.06), #141720);
+    }
+
+    .response-name {
+      font-size: 0.6rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #a855f7;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+    }
+
+    .response-text {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1rem, 3.5vw, 1.3rem);
+      font-weight: 700;
+      color: #e8e6f0;
+      line-height: 1.5;
+    }
+
+    .response-placeholder {
+      font-size: 0.78rem;
+      color: #4b5563;
+      line-height: 1.7;
+    }
+
+    .response-placeholder strong {
+      color: #a855f7;
+    }
+
+    /* ── Thinking dots ── */
+    .dots {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .dots span {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #a855f7;
+      animation: bounce 1s ease-in-out infinite;
+    }
+    .dots span:nth-child(2) { animation-delay: 0.18s; }
+    .dots span:nth-child(3) { animation-delay: 0.36s; }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); opacity: 0.35; }
+      50% { transform: translateY(-7px); opacity: 1; }
+    }
+
+    /* ── Wave bars ── */
+    .waves {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 20px;
+    }
+    .wave-bar {
+      width: 3px;
+      background: #a855f7;
+      border-radius: 2px;
+      height: 3px;
+      opacity: 0.5;
+    }
+    .wave-bar.on { animation: wave 0.7s ease-in-out infinite; opacity: 1; }
+    .wave-bar.on:nth-child(2) { animation-delay: 0.1s; }
+    .wave-bar.on:nth-child(3) { animation-delay: 0.2s; }
+    .wave-bar.on:nth-child(4) { animation-delay: 0.12s; }
+    .wave-bar.on:nth-child(5) { animation-delay: 0.04s; }
+    @keyframes wave {
+      0%, 100% { height: 3px; }
+      50% { height: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div>
+    <div class="logo">Tranquilexo</div>
+    <div class="tagline">Especialista em comportamento paterno</div>
+  </div>
+
+  <div class="orb-wrapper">
+    <div class="orb-ring"></div>
+    <div class="orb" id="orb">🧠</div>
+  </div>
+
+  <div class="status-badge">
+    <div class="status-dot"></div>
+    <span id="statusText">Ouvindo o pai...</span>
+  </div>
+
+  <div class="transcript-area">
+    <div class="transcript-label">📡 captando ao vivo</div>
+    <div class="transcript-text" id="transcriptText">Pronto. Fale qualquer coisa e diga "Tranquilexo" quando quiser a análise.</div>
+    <div class="waves">
+      <div class="wave-bar" id="w1"></div>
+      <div class="wave-bar" id="w2"></div>
+      <div class="wave-bar" id="w3"></div>
+      <div class="wave-bar" id="w4"></div>
+      <div class="wave-bar" id="w5"></div>
+    </div>
+  </div>
+
+  <div class="response-area" id="responseArea">
+    <div class="response-placeholder">Diga <strong>"Tranquilexo"</strong> para revelar o significado do que o pai está fazendo.</div>
+  </div>
+
+<script>
+// ─────────────────────────────────────────────
+// Respostas fixas — detectadas por palavras-chave
+// ─────────────────────────────────────────────
+const FIXED = [
+  {
+    keywords: ['peido', 'peidou', 'pum', 'flatulência'],
+    response: '💨 Peido do alívio.'
+  },
+  {
+    keywords: ['ignorando', 'focado', 'concentrado', 'não responde', 'nem olhou', 'não está ouvindo', 'não ouviu'],
+    response: '🧱 Ele está em modo concentração total e imune a qualquer interação social.'
+  },
+  {
+    keywords: ['suspirou fraco', 'suspiro fraco', 'suspirou levemente', 'suspiro leve'],
+    response: '😮‍💨 Apenas o ato de respirar para se manter vivo.'
+  },
+  {
+    keywords: ['suspirou forte', 'suspiro forte', 'bufou', 'suspiro pesado', 'suspirou fundo'],
+    response: '😤 Sensível com qualquer frase e chance de confusão fácil.'
+  }
+];
+
+// ─────────────────────────────────────────────
+// Estado
+// ─────────────────────────────────────────────
+let recognition = null;
+let lastSpeech   = '';
+
+const orb            = document.getElementById('orb');
+const statusText     = document.getElementById('statusText');
+const transcriptText = document.getElementById('transcriptText');
+const responseArea   = document.getElementById('responseArea');
+const waveBars       = [1,2,3,4,5].map(i => document.getElementById('w' + i));
+
+// ─────────────────────────────────────────────
+// Waves
+// ─────────────────────────────────────────────
+function setWaves(on) {
+  waveBars.forEach(b => on ? b.classList.add('on') : b.classList.remove('on'));
+}
+
+// ─────────────────────────────────────────────
+// Verifica respostas fixas
+// ─────────────────────────────────────────────
+function matchFixed(text) {
+  const lower = text.toLowerCase();
+  for (const entry of FIXED) {
+    if (entry.keywords.some(kw => lower.includes(kw))) {
+      return entry.response;
+    }
+  }
+  return null;
+}
+
+// ─────────────────────────────────────────────
+// Mostra resposta
+// ─────────────────────────────────────────────
+function showThinking() {
+  orb.textContent = '⚡';
+  orb.classList.add('responding');
+  responseArea.classList.add('lit');
+  responseArea.innerHTML = `
+    <div class="response-name">⚡ Tranquilexo</div>
+    <div class="dots"><span></span><span></span><span></span></div>`;
+  statusText.textContent = 'Analisando...';
+}
+
+function showAnswer(text) {
+  responseArea.innerHTML = `
+    <div class="response-name">⚡ Tranquilexo</div>
+    <div class="response-text">${text}</div>`;
+  orb.textContent = '🧠';
+  orb.classList.remove('responding');
+  statusText.textContent = 'Ouvindo o pai...';
+}
+
+// ─────────────────────────────────────────────
+// IA real (quando não bate no fixo)
+// ─────────────────────────────────────────────
+async function callAI(context) {
+  showThinking();
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        system: `Você é o Tranquilexo: uma IA especializada em traduzir comportamentos do pai de família.
+Receba uma descrição do que o pai está fazendo e responda com UMA ou DUAS frases curtas, engraçadas e diretas explicando o "significado real" daquele comportamento.
+Estilo: irônico, carinhoso, bem-humorado. Sem introdução. Apenas a interpretação.
+Exemplos de resposta:
+- "Peido do alívio."
+- "Modo concentração total. Imune a qualquer interação social."
+- "Sensível com qualquer frase e chance de confusão fácil."`,
+        messages: [{ role: 'user', content: context }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.map(i => i.text || '').join('').trim() || 'Comportamento ainda não catalogado.';
+    setTimeout(() => showAnswer(text), 800);
+  } catch (e) {
+    setTimeout(() => showAnswer('Sinal perdido. O pai deve ter desligado o Wi-Fi.'), 800);
+  }
+}
+
+// ─────────────────────────────────────────────
+// Processa trigger "Tranquilexo"
+// ─────────────────────────────────────────────
+function processTrigger() {
+  const context = lastSpeech.replace(/tranquilexo/gi, '').trim();
+  lastSpeech = '';
+
+  const fixed = context ? matchFixed(context) : null;
+  if (fixed) {
+    showThinking();
+    setTimeout(() => showAnswer(fixed), 1200);
+  } else {
+    callAI(context || 'O que o pai está fazendo agora?');
+  }
+}
+
+// ─────────────────────────────────────────────
+// Speech Recognition
+// ─────────────────────────────────────────────
+function startRecognition() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    statusText.textContent = 'Navegador sem suporte a microfone';
+    transcriptText.textContent = 'Use Chrome ou Edge para funcionar.';
+    return;
+  }
+
+  recognition = new SR();
+  recognition.lang = 'pt-BR';
+  recognition.interimResults = true;
+  recognition.continuous = true;
+
+  recognition.onstart = () => {
+    setWaves(true);
+    statusText.textContent = 'Ouvindo o pai...';
+  };
+
+  recognition.onresult = (e) => {
+    let interim = '';
+    let finalChunk = '';
+
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) finalChunk += t;
+      else interim += t;
+    }
+
+    // Mostra ao vivo
+    const display = finalChunk || interim;
+    if (display) {
+      transcriptText.textContent = display;
+      transcriptText.classList.add('active');
+    }
+
+    if (finalChunk) {
+      // Acumula contexto
+      lastSpeech = (lastSpeech + ' ' + finalChunk).trim().slice(-500);
+
+      // Detecta trigger
+      if (/tranquilexo/i.test(finalChunk)) {
+        processTrigger();
+        transcriptText.textContent = 'Pronto. Pode continuar falando...';
+        transcriptText.classList.remove('active');
+      }
+    }
+  };
+
+  recognition.onerror = (e) => {
+    if (e.error === 'not-allowed') {
+      statusText.textContent = 'Microfone bloqueado — permita e recarregue';
+      setWaves(false);
+    }
+  };
+
+  recognition.onend = () => {
+    // Reinicia automaticamente
+    try { recognition.start(); } catch(err) {}
+  };
+
+  recognition.start();
+}
+
+// Inicia
+startRecognition();
+</script>
+</body>
+</html>
